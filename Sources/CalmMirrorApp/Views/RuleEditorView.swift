@@ -74,7 +74,7 @@ struct RuleEditorView: View {
     /// Whether blockers use the static `blockerLabel` instead of mirroring the
     /// source event name. New rules default to mirroring the source name.
     @State private var usePlaceholder: Bool = false
-    @State private var allowChaining = false
+    @State private var allowChaining: Bool = false
 
     // MARK: - Calendar Data
 
@@ -206,11 +206,6 @@ struct RuleEditorView: View {
             }
             calendarSection
             configurationSection
-            Section("Sync behavior") {
-                Toggle("Include blocks from other rules", isOn: $allowChaining)
-                Text("When off, the rule copies only original events. Existing chained copies in the sync window are removed on the next sync.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
             validationSection
         }
         .formStyle(.grouped)
@@ -366,6 +361,13 @@ struct RuleEditorView: View {
             }
         }
 
+        Section("Sync behavior") {
+            Toggle("Include blocks from other rules", isOn: $allowChaining)
+            Text("When off, only original events are copied. Busy blocks created by CalMirror will not be passed to another calendar. Existing chained copies in this rule’s sync window are removed on the next sync.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+        }
     }
 
     /// Section displaying access errors or save errors, if any.
