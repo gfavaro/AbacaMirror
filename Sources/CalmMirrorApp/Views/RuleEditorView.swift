@@ -221,7 +221,7 @@ struct RuleEditorView: View {
         }
         .formStyle(.grouped)
         .navigationTitle(navigationTitle)
-        .frame(minWidth: 520, idealWidth: 570, minHeight: 580)
+        .frame(minWidth: 360, idealWidth: 520, minHeight: 360, idealHeight: 580)
         .controlSize(.regular)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

@@ -20,13 +20,13 @@ import SwiftUI
 /// so that windows receive proper key-window status, first-responder management,
 /// and TextField focus.
 class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationWillFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
-    }
+  func applicationWillFinishLaunching(_ notification: Notification) {
+    NSApp.setActivationPolicy(.regular)
+  }
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.activate(ignoringOtherApps: true)
-    }
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    NSApp.activate(ignoringOtherApps: true)
+  }
 }
 
 /// The main application entry point for CalmMirror.
@@ -39,17 +39,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct CalmMirrorApp: App {
 
-    /// Delegate that sets the activation policy before windows are created.
-    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+  /// Delegate that sets the activation policy before windows are created.
+  @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
-    // MARK: - Body
+  // MARK: - Body
 
-    var body: some Scene {
-        WindowGroup("CalMirror") {
-            ContentView()
-        }
-        .defaultSize(width: 960, height: 720)
+  var body: some Scene {
+    WindowGroup("CalMirror") {
+      ContentView()
     }
+    .defaultSize(width: 880, height: 480)
+  }
 }
 
 /// Root content view hosting sidebar navigation.
@@ -58,63 +58,63 @@ struct CalmMirrorApp: App {
 /// modifier to fire reliably on first window presentation.
 private struct ContentView: View {
 
-    /// The tabs of the main window, in display order.
-    private enum Tab: Hashable {
-        case rules
-        case logs
-        case schedule
-    }
+  /// The tabs of the main window, in display order.
+  private enum Tab: Hashable {
+    case rules
+    case logs
+    case schedule
+  }
 
-    /// Shared coordinator for on-demand syncs, injected into the environment
-    /// so the rules tab, the footer and the editor observe the same state.
-    @State private var syncCoordinator = SyncCoordinator()
+  /// Shared coordinator for on-demand syncs, injected into the environment
+  /// so the rules tab, the footer and the editor observe the same state.
+  @State private var syncCoordinator = SyncCoordinator()
 
-    /// The selected workspace section.
-    @State private var selectedTab: Tab = .rules
+  /// The selected workspace section.
+  @State private var selectedTab: Tab = .rules
 
-    var body: some View {
-        NavigationSplitView {
-            VStack(spacing: 0) {
-                List(selection: $selectedTab) {
-                    Section("Workspace") {
-                        Label("Mirror Rules", systemImage: "arrow.triangle.branch")
-                            .tag(Tab.rules)
-                        Label("Sync Activity", systemImage: "clock.arrow.circlepath")
-                            .tag(Tab.logs)
-                        Label("Sync Schedule", systemImage: "timer")
-                            .tag(Tab.schedule)
-                    }
-                }
-                .listStyle(.sidebar)
-                Spacer(minLength: 0)
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("On-device syncing", systemImage: "desktopcomputer")
-                        .font(.caption.weight(.medium))
-                    Text("Your calendars stay connected through macOS.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-            }
-            .navigationTitle("CalMirror")
-            .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 250)
-        } detail: {
-            VStack(spacing: 0) {
-                Group {
-                    switch selectedTab {
-                    case .rules: RulesListView()
-                    case .logs: LogsView()
-                    case .schedule: SyncScheduleView()
-                    }
-                }
-                Divider()
-                WindowFooter()
-            }
+  var body: some View {
+    NavigationSplitView {
+      VStack(spacing: 0) {
+        List(selection: $selectedTab) {
+          Section("Workspace") {
+            Label("Mirror Rules", systemImage: "arrow.triangle.branch")
+              .tag(Tab.rules)
+            Label("Sync Activity", systemImage: "clock.arrow.circlepath")
+              .tag(Tab.logs)
+            Label("Sync Schedule", systemImage: "timer")
+              .tag(Tab.schedule)
+          }
         }
-        .frame(minWidth: 850, minHeight: 580)
-        .environment(syncCoordinator)
-        .onAppear { syncCoordinator.refresh() }
+        .listStyle(.sidebar)
+        Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 6) {
+          Label("On-device syncing", systemImage: "desktopcomputer")
+            .font(.caption.weight(.medium))
+          Text("Your calendars stay connected through macOS.")
+            .font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+      }
+      .navigationTitle("CalMirror")
+      .navigationSplitViewColumnWidth(min: 170, ideal: 185, max: 230)
+    } detail: {
+      VStack(spacing: 0) {
+        Group {
+          switch selectedTab {
+          case .rules: RulesListView()
+          case .logs: LogsView()
+          case .schedule: SyncScheduleView()
+          }
+        }
+        Divider()
+        WindowFooter()
+      }
     }
+    .frame(minWidth: 360, minHeight: 420)
+    .environment(syncCoordinator)
+    .onAppear { syncCoordinator.refresh() }
+  }
 }
 
 /// Discreet footer showing the application name and version on the left and
@@ -128,55 +128,64 @@ private struct ContentView: View {
 /// The sync status answers "is anything happening?" from any tab: a spinner
 /// while a triggered run is in progress, the last failure, or how long ago
 /// the last sync ran (whether triggered by the app or by the schedule).
-private struct WindowFooter: View {
-    private static let versionString: String = {
-        let bundleVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
-        return bundleVersion ?? CalmMirrorCore.version
-    }()
+struct WindowFooter: View {
+  private static let versionString: String = {
+    let bundleVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+    return bundleVersion ?? CalmMirrorCore.version
+  }()
 
-    @Environment(SyncCoordinator.self) private var syncCoordinator
+  @Environment(SyncCoordinator.self) private var syncCoordinator
 
-    var body: some View {
-        HStack {
-            Text("CalMirror \(Self.versionString)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            Spacer()
-
-            syncStatus
-                .font(.caption)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 9)
-        .background(.bar)
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 12) {
+        versionLabel
+        Spacer(minLength: 12)
+        syncStatus.font(.caption).lineLimit(1)
+      }
+      .fixedSize(horizontal: true, vertical: false)
+      VStack(alignment: .leading, spacing: 4) {
+        versionLabel
+        syncStatus.font(.caption).lineLimit(2)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
+    .fixedSize(horizontal: false, vertical: true)
+    .padding(.horizontal, 16)
+    .padding(.vertical, 6)
+    .background(.bar)
+  }
 
-    /// The right-hand status: syncing, failed, last sync time or none yet.
-    @ViewBuilder
-    private var syncStatus: some View {
-        if syncCoordinator.isSyncing {
-            HStack(spacing: 6) {
-                ProgressView()
-                    .controlSize(.small)
-                Text("Syncing…")
-                    .foregroundStyle(.secondary)
-            }
-        } else if let error = syncCoordinator.lastError {
-            Label(error, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-                .truncationMode(.tail)
-                .help(error)
-        } else if let lastSync = syncCoordinator.lastSyncDate {
-            HStack(spacing: 4) {
-                Text("Last sync:")
-                RelativeTimeText(date: lastSync)
-            }
-            .foregroundStyle(.secondary)
-        } else {
-            Text("No sync yet")
-                .foregroundStyle(.secondary)
-        }
+  private var versionLabel: some View {
+    Text("CalMirror \(Self.versionString)")
+      .font(.caption)
+      .foregroundStyle(.secondary)
+  }
+
+  /// The right-hand status: syncing, failed, last sync time or none yet.
+  @ViewBuilder
+  private var syncStatus: some View {
+    if syncCoordinator.isSyncing {
+      HStack(spacing: 6) {
+        ProgressView()
+          .controlSize(.small)
+        Text("Syncing…")
+          .foregroundStyle(.secondary)
+      }
+    } else if let error = syncCoordinator.lastError {
+      Label(error, systemImage: "exclamationmark.triangle.fill")
+        .foregroundStyle(.orange)
+        .truncationMode(.tail)
+        .help(error)
+    } else if let lastSync = syncCoordinator.lastSyncDate {
+      HStack(spacing: 4) {
+        Text("Last sync:")
+        RelativeTimeText(date: lastSync)
+      }
+      .foregroundStyle(.secondary)
+    } else {
+      Text("No sync yet")
+        .foregroundStyle(.secondary)
     }
+  }
 }
