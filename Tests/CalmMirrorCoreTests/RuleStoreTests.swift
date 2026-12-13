@@ -66,6 +66,12 @@ final class RuleStoreTests: XCTestCase {
 
     // MARK: - Tests
 
+    /// T018-1: A freshly created store with no prior data returns an empty array.
+    func testLoadRulesEmptyByDefault() {
+        let rules = store.loadRules()
+        XCTAssertTrue(rules.isEmpty, "Expected no rules in a fresh UserDefaults instance")
+    }
+
     func testCheckedReadRefusesToTreatCorruptRulesAsEmptyForMutation() throws {
         let original = Data("{broken".utf8)
         testDefaults.set(original, forKey: MirrorRule.userDefaultsKey)
@@ -91,15 +97,7 @@ final class RuleStoreTests: XCTestCase {
             XCTAssertTrue(error.localizedDescription.contains("Another CalMirror operation"))
         }
         XCTAssertEqual(testDefaults.data(forKey: MirrorRule.userDefaultsKey), originalData)
-        XCTAssertTrue(isolatedStore.loadRules().first?.isEnabled == true)
-    }
-
-
-
-    /// T018-1: A freshly created store with no prior data returns an empty array.
-    func testLoadRulesEmptyByDefault() {
-        let rules = store.loadRules()
-        XCTAssertTrue(rules.isEmpty, "Expected no rules in a fresh UserDefaults instance")
+        XCTAssertTrue(try isolatedStore.loadRulesChecked().first?.isEnabled == true)
     }
 
     /// T018-2: Adding a valid rule persists it so that subsequent loads return it.
