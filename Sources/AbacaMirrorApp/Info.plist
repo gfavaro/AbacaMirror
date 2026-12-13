@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Bundle identity. The identifier deliberately keeps its CalMirror-era
+         value: macOS keys the Calendar permission grant to it, so changing it
+         would make every existing user grant access again. -->
+    <key>CFBundleIdentifier</key>
+    <string>com.gravitek.calmirror</string>
+
+    <key>CFBundleName</key>
+    <string>AbacaMirror</string>
+
+    <key>CFBundleDisplayName</key>
+    <string>AbacaMirror</string>
+
+    <!-- Versioning -->
+    <key>CFBundleVersion</key>
+    <string>1.4.0</string>
+
+    <key>CFBundleShortVersionString</key>
+    <string>1.4.0</string>
+
+    <!-- Bundle type and executable -->
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+
+    <key>CFBundleExecutable</key>
+    <string>AbacaMirrorApp</string>
+
+    <!-- App icon: Contents/Resources/AppIcon.icns, generated from Resources/AppIcon.svg -->
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+
+    <!-- Standard windowed app: visible in Dock -->
+    <key>LSUIElement</key>
+    <false/>
+
+    <!-- Calendar access permission prompts -->
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>AbacaMirror needs access to your calendars to read source events and create blocker events in target calendars.</string>
+
+    <!-- Backward compatibility for older macOS versions -->
+    <key>NSCalendarsUsageDescription</key>
+    <string>AbacaMirror needs access to your calendars to read source events and create blocker events in target calendars.</string>
+
+    <!-- Minimum macOS version -->
+    <key>LSMinimumSystemVersion</key>
+    <string>26.0</string>
+</dict>
+</plist>

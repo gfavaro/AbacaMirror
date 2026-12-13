@@ -1,6 +1,6 @@
 OVERVIEW: Manage sync rules
 
-USAGE: calmirror rules <subcommand>
+USAGE: abacamirror rules <subcommand>
 
 OPTIONS:
   -h, --help              Show help information.
@@ -12,4 +12,4 @@ SUBCOMMANDS:
   enable                  Enable a sync rule by UUID
   disable                 Disable a sync rule by UUID
 
-  See 'calmirror help rules <subcommand>' for detailed help.
+  See 'abacamirror help rules <subcommand>' for detailed help.

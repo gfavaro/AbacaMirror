@@ -1,6 +1,6 @@
 OVERVIEW: List all calendars grouped by account
 
-USAGE: calmirror calendars [--json]
+USAGE: abacamirror calendars [--json]
 
 OPTIONS:
   --json                  Output as JSON

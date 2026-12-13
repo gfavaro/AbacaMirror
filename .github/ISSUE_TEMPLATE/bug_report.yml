@@ -21,16 +21,16 @@ body:
       label: Steps to reproduce
       placeholder: |
         1. Create a rule from ... to ...
-        2. Run `calmirror sync`
+        2. Run `abacamirror sync`
         3. ...
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: CalMirror version
-      description: Output of `calmirror version`
-      placeholder: calmirror 1.1.0
+      label: AbacaMirror version
+      description: Output of `abacamirror version`
+      placeholder: abacamirror 1.1.0
     validations:
       required: true
   - type: input
@@ -57,5 +57,5 @@ body:
     id: logs
     attributes:
       label: Diagnostic output
-      description: Output of `calmirror status --json` and `calmirror logs --limit 20`, redacted as needed.
+      description: Output of `abacamirror status --json` and `abacamirror logs --limit 20`, redacted as needed.
       render: shell

@@ -8,7 +8,7 @@ an assertion or operation fails.
 Run it with:
 
 ```sh
-CALMIRROR_RUN_EVENTKIT_INTEGRATION=1 CALMIRROR_ALLOW_ICLOUD_TEST_CALENDARS=1 swift test --filter EventKitIntegrationTests
+ABACAMIRROR_RUN_EVENTKIT_INTEGRATION=1 ABACAMIRROR_ALLOW_ICLOUD_TEST_CALENDARS=1 swift test --filter EventKitIntegrationTests
 ```
 
 The test exercises real EventKit create/update/delete commits, confirms that

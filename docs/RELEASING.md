@@ -1,6 +1,6 @@
-# Releasing CalMirror
+# Releasing AbacaMirror
 
-This document describes how to cut a new CalMirror release. Building and
+This document describes how to cut a new AbacaMirror release. Building and
 publishing are automated by the [Release workflow](../.github/workflows/release.yml);
 the human steps are the version bump, the tag, and reviewing the release notes.
 
@@ -18,9 +18,9 @@ A release ships a single asset, a `.tar.gz` containing a self-installing
 directory:
 
 ```
-calmirror-X.Y.Z/
-  CalMirror.app   # ad-hoc code-signed GUI bundle
-  calmirror       # CLI binary (arm64)
+abacamirror-X.Y.Z/
+  AbacaMirror.app   # ad-hoc code-signed GUI bundle
+  abacamirror       # CLI binary (arm64)
   install.sh      # prebuilt installer (from scripts/release-install.sh)
 ```
 
@@ -34,10 +34,10 @@ one produces an inconsistent release.
 
 | File | What to change |
 |------|----------------|
-| `Sources/CalmMirrorApp/Info.plist` | `CFBundleShortVersionString` and `CFBundleVersion` |
-| `Sources/calmirror/CLI.swift` | Uses `CalmMirrorCore.version` for the `Version` command |
-| `Sources/CalmMirrorCore/CalmMirrorCore.swift` | `public static let version = "X.Y.Z"` |
-| `Tests/CalmMirrorCoreTests/CalmMirrorCoreTests.swift` | `testCoreLibraryVersion` asserts the version — keep it in sync |
+| `Sources/AbacaMirrorApp/Info.plist` | `CFBundleShortVersionString` and `CFBundleVersion` |
+| `Sources/abacamirror/CLI.swift` | Uses `AbacaMirrorCore.version` for the `Version` command |
+| `Sources/AbacaMirrorCore/AbacaMirrorCore.swift` | `public static let version = "X.Y.Z"` |
+| `Tests/AbacaMirrorCoreTests/AbacaMirrorCoreTests.swift` | `testCoreLibraryVersion` asserts the version — keep it in sync |
 
 Run `scripts/check-release-metadata.sh` after bumping. It verifies the app
 bundle versions and minimum macOS version against Core and `Package.swift`.
@@ -81,12 +81,12 @@ the archive with `scripts/package-release.sh`, and creates a **draft** release
 `vX.Y.Z` with:
 
 - release notes generated from the pull requests merged since the previous tag,
-- `calmirror-X.Y.Z-macos-arm64.tar.gz` attached.
+- `abacamirror-X.Y.Z-macos-arm64.tar.gz` attached.
 
 Follow it from the Actions tab or with:
 
 ```bash
-gh run list --workflow Release -R gfavaro/macos-calmirror
+gh run list --workflow Release -R gfavaro/AbacaMirror
 ```
 
 If it fails, fix the cause, delete the tag locally and remotely
@@ -96,16 +96,16 @@ release already exists; delete the draft first.
 
 ## 4. Review and publish
 
-Open the draft on the [releases page](https://github.com/gfavaro/macos-calmirror/releases)
+Open the draft on the [releases page](https://github.com/gfavaro/AbacaMirror/releases)
 and edit the generated notes to match the structure of previous releases: a
 one-line summary, a "What's new" list, an Installation block, and a compare
-link (`https://github.com/gfavaro/macos-calmirror/compare/v<prev>...vX.Y.Z`).
+link (`https://github.com/gfavaro/AbacaMirror/compare/v<prev>...vX.Y.Z`).
 Then publish.
 
 ## 5. Verify
 
 ```bash
-gh release view vX.Y.Z -R gfavaro/macos-calmirror
+gh release view vX.Y.Z -R gfavaro/AbacaMirror
 ```
 
 Confirm the asset is attached and, ideally, download it on a clean machine and

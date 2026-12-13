@@ -1,6 +1,6 @@
 OVERVIEW: Show sync execution logs
 
-USAGE: calmirror logs [--rule <rule>] [--last <last>] [--json]
+USAGE: abacamirror logs [--rule <rule>] [--last <last>] [--json]
 
 OPTIONS:
   --rule <rule>           Show logs only for the rule with this UUID

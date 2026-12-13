@@ -1,24 +1,29 @@
-# CalMirror
+# AbacaMirror
 
-[![CI](https://github.com/gfavaro/macos-calmirror/actions/workflows/ci.yml/badge.svg)](https://github.com/gfavaro/macos-calmirror/actions/workflows/ci.yml)
+[![CI](https://github.com/gfavaro/AbacaMirror/actions/workflows/ci.yml/badge.svg)](https://github.com/gfavaro/AbacaMirror/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Platform: macOS 26+](https://img.shields.io/badge/platform-macOS%2026%2B-lightgrey.svg)
 
-> **This is an independent fork.** It is maintained at
-> [gfavaro/macos-calmirror](https://github.com/gfavaro/macos-calmirror) and is
-> **not attached to the original project** ([gravitek-io/macos-calmirror](https://github.com/gravitek-io/macos-calmirror)).
-> It has its own `main`, releases, roadmap and release cadence, and it does
-> not track, wait for or depend on upstream changes. Some changes may be
-> offered upstream as optional contributions; see
-> [docs/CONTRIBUTION_MAP.md](docs/CONTRIBUTION_MAP.md).
+> **AbacaMirror is the successor of CalMirror.** It began as a fork of
+> [gravitek-io/macos-calmirror](https://github.com/gravitek-io/macos-calmirror)
+> by Thomas Perelle and is now developed independently at
+> [gfavaro/AbacaMirror](https://github.com/gfavaro/AbacaMirror), with its own `main`, releases,
+> roadmap and release cadence. It does not track, wait for or depend on
+> upstream changes. Some changes may be offered upstream as optional
+> contributions; see [docs/CONTRIBUTION_MAP.md](docs/CONTRIBUTION_MAP.md).
+>
+> Upgrading from CalMirror needs no migration: rules, sync records, the
+> launchd agent and the Calendar permission carry over (see
+> [Data storage](#data-storage)), blockers written by CalMirror are still
+> recognised, and `calmirror` keeps working as an alias of the CLI.
 
-CalMirror is a small native macOS app that makes your real availability
+AbacaMirror is a small native macOS app that makes your real availability
 visible across calendar accounts. It reads the events of one calendar and
 creates matching "blocker" events in another, so the busy slots of one
 account show up in the other without sharing the event details.
 
 Everything happens locally, through the calendars already configured in
-Apple's **Calendar** app. CalMirror never connects to Google, Microsoft or any
+Apple's **Calendar** app. AbacaMirror never connects to Google, Microsoft or any
 cloud service.
 
 ## The problem it solves
@@ -33,17 +38,17 @@ account to a third-party SaaS. That is often impossible for a client or
 employer calendar (company policy, blocked integrations) and not something
 you want to do with confidential data anyway.
 
-CalMirror takes a different route: since the Calendar app on your Mac can
-already sync all of these accounts, CalMirror uses it as the bridge. Events
+AbacaMirror takes a different route: since the Calendar app on your Mac can
+already sync all of these accounts, AbacaMirror uses it as the bridge. Events
 from the client calendar appear as blockers in the work calendar, the slots
 are booked, and the details stay where they belong.
 
 ## How it works
 
-**CalMirror works exclusively with the macOS Calendar app.** Both the source
+**AbacaMirror works exclusively with the macOS Calendar app.** Both the source
 and the target calendar are chosen among the calendars the Calendar app
 already syncs on your Mac: iCloud, Google, Microsoft 365 / Exchange, CalDAV or
-local calendars. CalMirror reads and writes them through Apple's EventKit
+local calendars. AbacaMirror reads and writes them through Apple's EventKit
 framework, and the Calendar app's own account sync then pushes the blockers up
 to the target provider.
 
@@ -56,7 +61,7 @@ flowchart LR
     end
     subgraph mac [Your Mac]
         C[Apple Calendar app]
-        CM[CalMirror]
+        CM[AbacaMirror]
     end
     G <-- account sync --> C
     M <-- account sync --> C
@@ -67,10 +72,10 @@ flowchart LR
 What this means in practice:
 
 - **No credentials, no API keys, no OAuth.** If a calendar shows up in the
-  Calendar app, CalMirror can use it. Adding an account to macOS is the only
+  Calendar app, AbacaMirror can use it. Adding an account to macOS is the only
   setup.
 - **Works where SaaS integrations are blocked.** If your organisation lets you
-  add the account to macOS Calendar but forbids third-party apps, CalMirror
+  add the account to macOS Calendar but forbids third-party apps, AbacaMirror
   still works because it never talks to the provider itself.
 - **Nothing leaves your Mac.** No telemetry, no remote calls.
 - **Blockers reach the provider at the pace of the Calendar app's sync**, and
@@ -78,7 +83,7 @@ What this means in practice:
 
 ### The sync cycle
 
-A launchd agent runs `calmirror sync` every 15 minutes by default. Choose 5, 10,
+A launchd agent runs `abacamirror sync` every 15 minutes by default. Choose 5, 10,
 15, 30, or 60 minutes in Sync Schedule. Apply the change after an active sync
 finishes. The app asks
 launchd to run it immediately when you press **Sync Now** or save a rule. In
@@ -96,7 +101,7 @@ rule it:
 A blocker is never duplicated inside a target calendar: when several source
 events share the same title and time (an organizer re-sending a series, an
 account exposing it twice), they are mirrored as a single blocker, and a
-CalMirror blocker already present with that title and time is reused rather
+AbacaMirror blocker already present with that title and time is reused rather
 than recreated. Duplicates left by earlier versions are removed on the next
 sync.
 
@@ -114,15 +119,15 @@ flowchart LR
 ```
 
 Two rules are enforced by design: the **source calendar is never modified**,
-and in the target calendar CalMirror **only touches its own blockers**. Every
-blocker carries a "Managed by CalMirror" tag in its notes, followed by an
+and in the target calendar AbacaMirror **only touches its own blockers**. Every
+blocker carries a "Managed by AbacaMirror" tag in its notes, followed by an
 `Origins:` line; anything else in the target calendar is left alone.
 
 ### Control chaining
 
 New rules copy only original events. To forward Busy blocks created by other
 rules as well, enable **Include blocks from other rules** in the rule editor,
-or pass `--allow-chaining` to `calmirror rules add`.
+or pass `--allow-chaining` to `abacamirror rules add`.
 
 Existing rules keep chaining enabled for compatibility. Turn the option off on
 each existing rule to use only original events. On the next sync, previously
@@ -168,13 +173,13 @@ option existed keep using their fixed label.
 
 ### From a release archive (recommended)
 
-1. Download `calmirror-X.Y.Z-macos-arm64.tar.gz` from the
-   [latest release](https://github.com/gfavaro/macos-calmirror/releases/latest).
+1. Download `abacamirror-X.Y.Z-macos-arm64.tar.gz` from the
+   [latest release](https://github.com/gfavaro/AbacaMirror/releases/latest).
 2. Extract it and run the bundled installer:
 
 ```bash
-tar -xzf calmirror-X.Y.Z-macos-arm64.tar.gz
-cd calmirror-X.Y.Z
+tar -xzf abacamirror-X.Y.Z-macos-arm64.tar.gz
+cd abacamirror-X.Y.Z
 ./install.sh
 ```
 
@@ -185,8 +190,8 @@ Open Anyway**, or right-click the app and choose **Open**.
 ### From source
 
 ```bash
-git clone https://github.com/gfavaro/macos-calmirror.git
-cd macos-calmirror
+git clone https://github.com/gfavaro/AbacaMirror.git
+cd AbacaMirror
 ./scripts/install.sh
 ```
 
@@ -194,8 +199,8 @@ Both installers set up the same three components:
 
 | Component | Location | Purpose |
 |-----------|----------|---------|
-| GUI app | `/Applications/CalMirror.app` | Configure rules, view sync logs |
-| CLI | `/usr/local/bin/calmirror` | Run sync manually or via launchd |
+| GUI app | `/Applications/AbacaMirror.app` | Configure rules, view sync logs |
+| CLI | `/usr/local/bin/abacamirror` | Run sync manually or via launchd |
 | launchd agent | `~/Library/LaunchAgents/com.gravitek.calmirror.sync.plist` | Automatic sync every 15 min |
 
 Components can also be installed separately:
@@ -207,14 +212,14 @@ Components can also be installed separately:
 
 ## First run
 
-1. Open **CalMirror** from `/Applications` or Spotlight.
-2. Grant **full calendar access** when prompted. Without it CalMirror can
+1. Open **AbacaMirror** from `/Applications` or Spotlight.
+2. Grant **full calendar access** when prompted. Without it AbacaMirror can
    neither read the source nor write the blockers.
 3. Create a rule: pick a source calendar, a target calendar, give the rule a
    short title (it prefixes every blocker) and set the sync window in days.
    Tick "Use a fixed placeholder" if you want a static label instead of the
    event names.
-4. CalMirror syncs the rule right away, then the launchd agent takes over and
+4. AbacaMirror syncs the rule right away, then the launchd agent takes over and
    syncs every 15 minutes. Blockers appear in the target calendar on the Mac
    immediately, and on the provider side after the Calendar app's next sync.
 
@@ -227,8 +232,8 @@ when it is created, edited or re-enabled.
 From the terminal, to run a sync right away or to preview what a sync would do:
 
 ```bash
-calmirror sync
-calmirror sync --dry-run
+abacamirror sync
+abacamirror sync --dry-run
 ```
 
 ## Command line
@@ -238,32 +243,32 @@ the terminal:
 
 | Command | Purpose |
 |---------|---------|
-| `calmirror calendars` | List the calendars available in the Calendar app, with their identifiers |
-| `calmirror rules list` | Show configured rules |
-| `calmirror rules add --title "Acme" --source <id> --target <id> --window 30` | Create a rule (add `--use-placeholder --label "Busy"` for a fixed label) |
-| `calmirror rules enable <uuid>` / `disable <uuid>` / `remove <uuid>` | Manage a rule |
-| `calmirror sync [--rule <uuid>] [--dry-run]` | Run a sync now |
-| `calmirror logs [--limit N]` | Show recent sync executions |
-| `calmirror status` | Show calendar access, agent state and rule summary |
-| `calmirror agent install` / `uninstall` / `status` | Manage the launchd agent |
-| `calmirror version` | Print the installed version |
+| `abacamirror calendars` | List the calendars available in the Calendar app, with their identifiers |
+| `abacamirror rules list` | Show configured rules |
+| `abacamirror rules add --title "Acme" --source <id> --target <id> --window 30` | Create a rule (add `--use-placeholder --label "Busy"` for a fixed label) |
+| `abacamirror rules enable <uuid>` / `disable <uuid>` / `remove <uuid>` | Manage a rule |
+| `abacamirror sync [--rule <uuid>] [--dry-run]` | Run a sync now |
+| `abacamirror logs [--limit N]` | Show recent sync executions |
+| `abacamirror status` | Show calendar access, agent state and rule summary |
+| `abacamirror agent install` / `uninstall` / `status` | Manage the launchd agent |
+| `abacamirror version` | Print the installed version |
 
-Most commands accept `--json` for scripting. Run `calmirror --help` for the
+Most commands accept `--json` for scripting. Run `abacamirror --help` for the
 full reference.
 
 ## Architecture
 
 ```
-macos-calmirror/
+AbacaMirror/
 ├── Sources/
-│   ├── CalmMirrorCore/          # Shared library
+│   ├── AbacaMirrorCore/          # Shared library
 │   │   ├── Models/              # MirrorRule, SyncRecord, SyncLog
 │   │   ├── Engine/              # SyncEngine, ContentHasher, BlockerDeduplicator, BlockerNotes
 │   │   ├── Storage/             # RuleStore, SyncRecordStore, SyncLogStore
 │   │   └── Calendar/            # CalendarService, LaunchdManager
-│   ├── CalmMirrorApp/           # SwiftUI windowed app
-│   └── calmirror/               # CLI (Swift Argument Parser)
-├── Tests/CalmMirrorCoreTests/   # Unit tests for the core library
+│   ├── AbacaMirrorApp/           # SwiftUI windowed app
+│   └── abacamirror/               # CLI (Swift Argument Parser)
+├── Tests/AbacaMirrorCoreTests/   # Unit tests for the core library
 ├── Resources/                   # launchd plist template, app icon (SVG source + generated .icns)
 ├── scripts/                     # Install and release packaging scripts
 ├── docs/                        # Maintainer documentation
@@ -272,9 +277,9 @@ macos-calmirror/
 
 | Component | Purpose |
 |-----------|---------|
-| **CalmMirrorCore** | Models, sync engine, storage, calendar access |
-| **CalmMirrorApp** | SwiftUI GUI for rule configuration and log viewing |
-| **calmirror** | CLI invoked by launchd and for interactive use |
+| **AbacaMirrorCore** | Models, sync engine, storage, calendar access |
+| **AbacaMirrorApp** | SwiftUI GUI for rule configuration and log viewing |
+| **abacamirror** | CLI invoked by launchd and for interactive use |
 
 ## Data storage
 
@@ -286,18 +291,24 @@ macos-calmirror/
 | launchd agent | `~/Library/LaunchAgents/com.gravitek.calmirror.sync.plist` |
 | Agent stdout / stderr | `/tmp/calmirror.stdout.log`, `/tmp/calmirror.stderr.log` |
 
+The `com.gravitek.calmirror` identifiers and the `CalMirror` folder above are
+legacy names kept on purpose: macOS keys the Calendar permission grant to the
+bundle identifier, and renaming the suite, agent label or data folder would
+orphan existing rules and sync records. They are internal only; everything
+user-facing is AbacaMirror.
+
 ## Uninstall
 
 ```bash
 # Stop and remove the agent
-calmirror agent uninstall
+abacamirror agent uninstall
 
 # Remove installed files
-rm -rf /Applications/CalMirror.app
-sudo rm /usr/local/bin/calmirror
+rm -rf /Applications/AbacaMirror.app
+sudo rm /usr/local/bin/abacamirror /usr/local/bin/calmirror
 ```
 
-Deleting a rule (from the app or with `calmirror rules remove`) also removes
+Deleting a rule (from the app or with `abacamirror rules remove`) also removes
 the blockers it created from the target calendar. Delete your rules before
 uninstalling if you want the target calendar cleaned up.
 
@@ -306,7 +317,7 @@ uninstalling if you want the target calendar cleaned up.
 ```bash
 swift build                     # build every target
 swift test                      # run the unit tests
-swift run calmirror calendars   # run the CLI from source
+swift run abacamirror calendars   # run the CLI from source
 open Package.swift              # open in Xcode
 ./scripts/generate-icon.sh      # regenerate Resources/AppIcon.icns after editing the SVG
 ```
@@ -333,4 +344,4 @@ Releases are cut by maintainers following [docs/RELEASING.md](docs/RELEASING.md)
 
 ## License
 
-CalMirror is released under the [Apache License 2.0](LICENSE).
+AbacaMirror is released under the [Apache License 2.0](LICENSE).

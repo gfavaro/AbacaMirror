@@ -41,5 +41,5 @@ now and revisit if production histories or sync durations materially grow.
 Reproduce with:
 
 ```sh
-CALMIRROR_RUN_LOG_BENCHMARK=1 swift test -c release --filter SyncLogPerformanceBenchmarks
+ABACAMIRROR_RUN_LOG_BENCHMARK=1 swift test -c release --filter SyncLogPerformanceBenchmarks
 ```

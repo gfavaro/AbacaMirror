@@ -3,8 +3,8 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-INFO_PLIST="${PROJECT_DIR}/Sources/CalmMirrorApp/Info.plist"
-CORE_VERSION="$(sed -nE 's/.*public static let version = "([^"]+)".*/\1/p' "${PROJECT_DIR}/Sources/CalmMirrorCore/CalmMirrorCore.swift")"
+INFO_PLIST="${PROJECT_DIR}/Sources/AbacaMirrorApp/Info.plist"
+CORE_VERSION="$(sed -nE 's/.*public static let version = "([^"]+)".*/\1/p' "${PROJECT_DIR}/Sources/AbacaMirrorCore/AbacaMirrorCore.swift")"
 PACKAGE_MAJOR="$(sed -nE 's/.*\.macOS\(\.v([0-9]+)\).*/\1/p' "${PROJECT_DIR}/Package.swift")"
 PLIST_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$INFO_PLIST")"
 PLIST_BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$INFO_PLIST")"

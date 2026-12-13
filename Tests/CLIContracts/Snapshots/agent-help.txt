@@ -1,6 +1,6 @@
 OVERVIEW: Manage the background sync agent
 
-USAGE: calmirror agent <subcommand>
+USAGE: abacamirror agent <subcommand>
 
 OPTIONS:
   -h, --help              Show help information.
@@ -10,4 +10,4 @@ SUBCOMMANDS:
   uninstall               Stop and remove the background sync agent
   status (default)        Show the background sync agent status
 
-  See 'calmirror help agent <subcommand>' for detailed help.
+  See 'abacamirror help agent <subcommand>' for detailed help.

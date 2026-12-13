@@ -1,6 +1,6 @@
-OVERVIEW: Show CalmMirror system status
+OVERVIEW: Show AbacaMirror system status
 
-USAGE: calmirror status [--json]
+USAGE: abacamirror status [--json]
 
 OPTIONS:
   --json                  Output as JSON

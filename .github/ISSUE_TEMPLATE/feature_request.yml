@@ -12,11 +12,11 @@ body:
   - type: textarea
     id: proposal
     attributes:
-      label: What would you like CalMirror to do?
+      label: What would you like AbacaMirror to do?
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
       label: Alternatives you considered
-      description: Workarounds, other tools, or other ways CalMirror could address it.
+      description: Workarounds, other tools, or other ways AbacaMirror could address it.

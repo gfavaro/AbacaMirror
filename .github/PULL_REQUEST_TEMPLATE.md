@@ -13,6 +13,6 @@
 
 - [ ] The PR title follows [Conventional Commits](https://www.conventionalcommits.org/) (it becomes the squash commit message)
 - [ ] `swift test` passes locally
-- [ ] Tests were added or updated for behaviour changes in `CalmMirrorCore`
+- [ ] Tests were added or updated for behaviour changes in `AbacaMirrorCore`
 - [ ] Documentation (README, doc comments) reflects the change
 - [ ] The change respects the [safety invariants](../CONTRIBUTING.md#safety-invariants): source calendar untouched, only tagged blockers modified, no network access

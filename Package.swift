@@ -3,14 +3,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "CalmMirror",
+    name: "AbacaMirror",
     platforms: [
         .macOS(.v26)
     ],
     products: [
-        .library(name: "CalmMirrorCore", targets: ["CalmMirrorCore"]),
-        .executable(name: "CalmMirrorApp", targets: ["CalmMirrorApp"]),
-        .executable(name: "calmirror", targets: ["calmirror"])
+        .library(name: "AbacaMirrorCore", targets: ["AbacaMirrorCore"]),
+        .executable(name: "AbacaMirrorApp", targets: ["AbacaMirrorApp"]),
+        .executable(name: "abacamirror", targets: ["abacamirror"])
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.3.0")
@@ -18,33 +18,33 @@ let package = Package(
     targets: [
         // Shared core library: models, engine, storage, calendar access
         .target(
-            name: "CalmMirrorCore",
-            path: "Sources/CalmMirrorCore",
+            name: "AbacaMirrorCore",
+            path: "Sources/AbacaMirrorCore",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         // SwiftUI windowed application for rule configuration and log viewing
         .executableTarget(
-            name: "CalmMirrorApp",
-            dependencies: ["CalmMirrorCore"],
-            path: "Sources/CalmMirrorApp",
+            name: "AbacaMirrorApp",
+            dependencies: ["AbacaMirrorCore"],
+            path: "Sources/AbacaMirrorApp",
             exclude: ["Info.plist"],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         // CLI executable invoked by launchd and interactive use
         .executableTarget(
-            name: "calmirror",
+            name: "abacamirror",
             dependencies: [
-                "CalmMirrorCore",
+                "AbacaMirrorCore",
                 .product(name: "ArgumentParser", package: "swift-argument-parser")
             ],
-            path: "Sources/calmirror",
+            path: "Sources/abacamirror",
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         // Unit tests for the core library
         .testTarget(
-            name: "CalmMirrorCoreTests",
-            dependencies: ["CalmMirrorCore"],
-            path: "Tests/CalmMirrorCoreTests",
+            name: "AbacaMirrorCoreTests",
+            dependencies: ["AbacaMirrorCore"],
+            path: "Tests/AbacaMirrorCoreTests",
             swiftSettings: [.swiftLanguageMode(.v5)]
         )
     ]

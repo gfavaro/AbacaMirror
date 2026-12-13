@@ -1,6 +1,6 @@
 OVERVIEW: Run calendar sync for configured rules
 
-USAGE: calmirror sync [--rule <rule>] [--dry-run] [--json] [--quiet]
+USAGE: abacamirror sync [--rule <rule>] [--dry-run] [--json] [--quiet]
 
 OPTIONS:
   --rule <rule>           Sync only the rule with this UUID

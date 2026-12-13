@@ -1,5 +1,5 @@
 #!/bin/bash
-# install.sh — Install CalMirror from pre-built release archive
+# install.sh — Install AbacaMirror from pre-built release archive
 #
 # Installs the GUI app, CLI binary, and background sync agent.
 # Run from the extracted release directory.
@@ -10,22 +10,22 @@
 #   ./install.sh --cli    # Install CLI + launchd agent only
 #
 # Installed locations:
-#   GUI app:       /Applications/CalMirror.app
-#   CLI binary:    /usr/local/bin/calmirror
+#   GUI app:       /Applications/AbacaMirror.app
+#   CLI binary:    /usr/local/bin/abacamirror
 #   launchd agent: ~/Library/LaunchAgents/com.gravitek.calmirror.sync.plist
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-APP_NAME="CalMirror"
+APP_NAME="AbacaMirror"
 APP_DEST="/Applications/${APP_NAME}.app"
-CLI_DEST="/usr/local/bin/calmirror"
+CLI_DEST="/usr/local/bin/abacamirror"
 AGENT_LABEL="com.gravitek.calmirror.sync"
 AGENT_DEST="$HOME/Library/LaunchAgents/${AGENT_LABEL}.plist"
 
 # Verify we're running from the release archive
-if [[ ! -d "${SCRIPT_DIR}/CalMirror.app" ]] || [[ ! -f "${SCRIPT_DIR}/calmirror" ]]; then
-    echo "error: CalMirror.app or calmirror binary not found in $(pwd)."
+if [[ ! -d "${SCRIPT_DIR}/AbacaMirror.app" ]] || [[ ! -f "${SCRIPT_DIR}/abacamirror" ]]; then
+    echo "error: AbacaMirror.app or abacamirror binary not found in $(pwd)."
     echo "       Run this script from the extracted release directory."
     exit 1
 fi
@@ -50,8 +50,15 @@ if $INSTALL_APP; then
         rm -rf "$APP_DEST"
     fi
 
-    cp -R "${SCRIPT_DIR}/CalMirror.app" "$APP_DEST"
+    cp -R "${SCRIPT_DIR}/AbacaMirror.app" "$APP_DEST"
     echo "    Installed: ${APP_DEST}"
+
+    # AbacaMirror replaces CalMirror under the same bundle identifier;
+    # remove the old bundle so Launchpad does not show both.
+    if [[ -d "/Applications/CalMirror.app" ]]; then
+        echo "    Removing legacy /Applications/CalMirror.app..."
+        rm -rf "/Applications/CalMirror.app"
+    fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -67,13 +74,21 @@ if $INSTALL_CLI; then
     fi
 
     if [[ -w /usr/local/bin ]]; then
-        cp "${SCRIPT_DIR}/calmirror" "$CLI_DEST"
+        cp "${SCRIPT_DIR}/abacamirror" "$CLI_DEST"
     else
         echo "    Writing to /usr/local/bin requires sudo..."
-        sudo cp "${SCRIPT_DIR}/calmirror" "$CLI_DEST"
+        sudo cp "${SCRIPT_DIR}/abacamirror" "$CLI_DEST"
     fi
 
     echo "    Installed: ${CLI_DEST}"
+
+    # Keep the old command name working as an alias.
+    if [[ -w /usr/local/bin ]]; then
+        ln -sf "$CLI_DEST" /usr/local/bin/calmirror
+    else
+        sudo ln -sf "$CLI_DEST" /usr/local/bin/calmirror
+    fi
+    echo "    Alias: /usr/local/bin/calmirror -> ${CLI_DEST}"
 
     # -------------------------------------------------------------------
     # Launchd Agent
@@ -122,9 +137,9 @@ fi
 echo ""
 echo "==> Installation complete!"
 if $INSTALL_APP; then
-    echo "    Open CalMirror: open /Applications/CalMirror.app"
+    echo "    Open AbacaMirror: open /Applications/AbacaMirror.app"
 fi
 if $INSTALL_CLI; then
-    echo "    Run sync:       calmirror sync"
-    echo "    Check agent:    launchctl list | grep calmirror"
+    echo "    Run sync:       abacamirror sync"
+    echo "    Check agent:    launchctl list | grep abacamirror"
 fi

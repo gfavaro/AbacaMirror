@@ -5,7 +5,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 SNAPSHOT_DIR="${PROJECT_DIR}/Tests/CLIContracts/Snapshots"
-BINARY="${CALMIRROR_CLI_BINARY:-${PROJECT_DIR}/.build/release/calmirror}"
+BINARY="${ABACAMIRROR_CLI_BINARY:-${PROJECT_DIR}/.build/release/abacamirror}"
 
 if [[ ! -x "$BINARY" ]]; then
     echo "Building release CLI for contract checks..."
@@ -19,7 +19,7 @@ check_snapshot() {
     actual="$(mktemp)"
     if ! "$BINARY" "$@" > "$actual"; then
         rm -f "$actual"
-        echo "CLI contract command failed: calmirror $*" >&2
+        echo "CLI contract command failed: abacamirror $*" >&2
         return 1
     fi
     if ! cmp -s "$SNAPSHOT_DIR/$snapshot" "$actual"; then

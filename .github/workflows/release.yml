@@ -56,7 +56,7 @@ jobs:
             --draft \
             --verify-tag \
             --generate-notes \
-            --title "CalMirror ${VERSION}" \
-            "dist/calmirror-${VERSION}-macos-arm64.tar.gz"
+            --title "AbacaMirror ${VERSION}" \
+            "dist/abacamirror-${VERSION}-macos-arm64.tar.gz"
           echo "Draft release created: review and publish it at" \
             "https://github.com/${GITHUB_REPOSITORY}/releases"

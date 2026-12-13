@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  CalMirror launchd agent template (T006)
+  AbacaMirror launchd agent template (T006)
 
   This plist is a template bundled with the application resources.
-  The ProgramArguments binary path (/usr/local/bin/calmirror) is a placeholder
+  The ProgramArguments binary path (/usr/local/bin/abacamirror) is a placeholder
   and will be replaced with the actual installed binary path by LaunchdManager
   during installation.
 -->
@@ -17,7 +17,7 @@
 	<!-- Command to execute: binary path + sync sub-command -->
 	<key>ProgramArguments</key>
 	<array>
-		<string>/usr/local/bin/calmirror</string>
+		<string>/usr/local/bin/abacamirror</string>
 		<string>sync</string>
 	</array>
 

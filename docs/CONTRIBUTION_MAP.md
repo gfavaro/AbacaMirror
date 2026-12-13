@@ -1,6 +1,6 @@
 # Contribution map
 
-This repository is an independent fork and is not attached to upstream. Its
+AbacaMirror is the successor of CalMirror and is not attached to upstream. Its
 `main` contains the complete integrated app. It builds, releases and evolves
 without waiting for, tracking or depending on upstream changes. The PRs below
 are optional contributions to `gravitek-io/macos-calmirror:main`. They are

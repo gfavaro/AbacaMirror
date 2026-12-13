@@ -1,5 +1,5 @@
 # Continuous integration: build every target and run the unit tests on the
-# platform CalMirror targets (macOS 26, Apple Silicon). Runs on every pull
+# platform AbacaMirror targets (macOS 26, Apple Silicon). Runs on every pull
 # request and on pushes to main so the badge in the README reflects main.
 name: CI
 

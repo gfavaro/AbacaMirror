@@ -1,11 +1,12 @@
-# Contributing to CalMirror
+# Contributing to AbacaMirror
 
-> This repository is an independent fork of
-> [gravitek-io/macos-calmirror](https://github.com/gravitek-io/macos-calmirror)
-> and is not attached to it. Issues and pull requests here are handled by this
-> fork's maintainer; upstream is a separate project with its own process.
+> AbacaMirror is the successor of CalMirror
+> ([gravitek-io/macos-calmirror](https://github.com/gravitek-io/macos-calmirror))
+> and is developed independently of it. Issues and pull requests here are
+> handled by AbacaMirror's maintainer; upstream is a separate project with
+> its own process.
 
-Thanks for taking the time to contribute. CalMirror is a small project and
+Thanks for taking the time to contribute. AbacaMirror is a small project and
 every kind of help matters: bug reports, testing with a calendar provider we
 have not tried, documentation fixes, or code.
 
@@ -13,9 +14,9 @@ have not tried, documentation fixes, or code.
 
 - **Report a bug** using the bug report template. Include your macOS version,
   the account types involved (Google, Microsoft 365, iCloud, Exchange, CalDAV)
-  and, when relevant, the output of `calmirror status --json` and
-  `calmirror logs --limit 20`.
-- **Test with your own setup.** CalMirror works with any account that Apple
+  and, when relevant, the output of `abacamirror status --json` and
+  `abacamirror logs --limit 20`.
+- **Test with your own setup.** AbacaMirror works with any account that Apple
   Calendar can sync. Reports that "it works with provider X" (or does not) are
   valuable in themselves.
 - **Suggest a feature** using the feature request template. Explain the
@@ -33,12 +34,12 @@ have not tried, documentation fixes, or code.
 | Calendar accounts | at least two calendars configured in Apple Calendar |
 
 ```bash
-git clone https://github.com/gfavaro/macos-calmirror.git
-cd macos-calmirror
+git clone https://github.com/gfavaro/AbacaMirror.git
+cd AbacaMirror
 
 swift build              # build every target
 swift test               # run the unit tests
-swift run calmirror calendars   # exercise the CLI from source
+swift run abacamirror calendars   # exercise the CLI from source
 open Package.swift       # open the package in Xcode
 ```
 
@@ -83,33 +84,33 @@ Versions follow [Semantic Versioning](https://semver.org/).
   comment explaining its purpose and, when the logic is not obvious, why it
   is written that way.
 - **Respect the module boundaries.**
-  - `CalmMirrorCore` holds the models, the sync engine, storage and calendar
+  - `AbacaMirrorCore` holds the models, the sync engine, storage and calendar
     access. It has no UI and no CLI concerns.
-  - `CalmMirrorApp` is the SwiftUI front end. It only talks to the core.
-  - `calmirror` is the command line front end. It only talks to the core.
+  - `AbacaMirrorApp` is the SwiftUI front end. It only talks to the core.
+  - `abacamirror` is the command line front end. It only talks to the core.
 - **Keep it simple.** Prefer the straightforward solution unless it hurts
   security, maintainability or the user experience. Do not add folders,
   abstractions or dependencies for hypothetical future needs.
-- **Tests.** Behaviour in `CalmMirrorCore` is covered by unit tests in
-  `Tests/CalmMirrorCoreTests`. Add or update tests with your change. The goal
+- **Tests.** Behaviour in `AbacaMirrorCore` is covered by unit tests in
+  `Tests/AbacaMirrorCoreTests`. Add or update tests with your change. The goal
   is to catch regressions early, not to reach a coverage number.
 - **Follow the existing style** of the file you are editing.
 
 ## Safety invariants
 
-CalMirror writes into people's calendars, so a few rules are not negotiable.
+AbacaMirror writes into people's calendars, so a few rules are not negotiable.
 A pull request that breaks one of them will not be merged:
 
-1. **The source calendar is never modified.** CalMirror only reads from it.
-2. **Only CalMirror's own blockers are touched in the target calendar.**
-   Every managed blocker carries the "Managed by CalMirror" tag in its notes,
+1. **The source calendar is never modified.** AbacaMirror only reads from it.
+2. **Only AbacaMirror's own blockers are touched in the target calendar.**
+   Every managed blocker carries the "Managed by AbacaMirror" tag in its notes,
    and events without it are never updated or deleted.
 3. **Only the data the user opted into leaves the source event.** In mirror
    mode that is the title; with a fixed placeholder, nothing. Location,
    notes, attendees, URLs, alarms and recurrence are never copied. The only
    other data written to a blocker is the list of opaque calendar identifiers
    it derives from (`BlockerNotes`), which prevents mirror loops.
-4. **No network access.** CalMirror talks to Apple Calendar through EventKit
+4. **No network access.** AbacaMirror talks to Apple Calendar through EventKit
    and nothing else. No telemetry, no remote calls, no data leaving the Mac.
 
 ## Releases

@@ -1,5 +1,5 @@
 #!/bin/bash
-# install.sh — Build and install CalMirror on macOS
+# install.sh — Build and install AbacaMirror on macOS
 #
 # Creates a proper .app bundle for the GUI and installs the CLI binary.
 # The .app bundle includes Info.plist with a real bundle identifier,
@@ -18,18 +18,21 @@
 #     CODESIGN_IDENTITY="Apple Development: Your Name (TEAMID)" ./scripts/install.sh
 #
 # Installed locations:
-#   GUI app:       /Applications/CalMirror.app
-#   CLI binary:    /usr/local/bin/calmirror
+#   GUI app:       /Applications/AbacaMirror.app
+#   CLI binary:    /usr/local/bin/abacamirror
 #   launchd agent: ~/Library/LaunchAgents/com.gravitek.calmirror.sync.plist
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-APP_NAME="CalMirror"
+APP_NAME="AbacaMirror"
+# Deliberately unchanged from CalMirror: macOS keys the Calendar permission
+# grant to the bundle identifier, and the UserDefaults suite, launchd label
+# and Application Support folder keep their legacy names for the same reason.
 BUNDLE_ID="com.gravitek.calmirror"
 APP_DEST="/Applications/${APP_NAME}.app"
-CLI_DEST="/usr/local/bin/calmirror"
+CLI_DEST="/usr/local/bin/abacamirror"
 AGENT_LABEL="com.gravitek.calmirror.sync"
 AGENT_DEST="$HOME/Library/LaunchAgents/${AGENT_LABEL}.plist"
 # "-" is an ad-hoc signature; a real identity keeps macOS privacy grants stable.
@@ -44,12 +47,12 @@ elif [[ "${1:-}" == "--cli" ]]; then
     INSTALL_APP=false
 fi
 
-echo "==> Building CalMirror in release mode..."
+echo "==> Building AbacaMirror in release mode..."
 "${SCRIPT_DIR}/check-release-metadata.sh"
 swift build -c release --package-path "$PROJECT_DIR" 2>&1
 
 BUILD_DIR="$(swift build -c release --package-path "$PROJECT_DIR" --show-bin-path)"
-CALMIRROR_CLI_BINARY="${BUILD_DIR}/calmirror" "${SCRIPT_DIR}/check-cli-contracts.sh"
+ABACAMIRROR_CLI_BINARY="${BUILD_DIR}/abacamirror" "${SCRIPT_DIR}/check-cli-contracts.sh"
 
 # ---------------------------------------------------------------------------
 # GUI App Bundle
@@ -69,10 +72,10 @@ if $INSTALL_APP; then
     mkdir -p "${APP_DEST}/Contents/Resources"
 
     # Copy binary
-    cp "${BUILD_DIR}/CalmMirrorApp" "${APP_DEST}/Contents/MacOS/CalmMirrorApp"
+    cp "${BUILD_DIR}/AbacaMirrorApp" "${APP_DEST}/Contents/MacOS/AbacaMirrorApp"
 
     # Copy Info.plist
-    cp "${PROJECT_DIR}/Sources/CalmMirrorApp/Info.plist" "${APP_DEST}/Contents/Info.plist"
+    cp "${PROJECT_DIR}/Sources/AbacaMirrorApp/Info.plist" "${APP_DEST}/Contents/Info.plist"
 
     # Copy the app icon (referenced by CFBundleIconFile in Info.plist)
     cp "${PROJECT_DIR}/Resources/AppIcon.icns" "${APP_DEST}/Contents/Resources/AppIcon.icns"
@@ -81,6 +84,13 @@ if $INSTALL_APP; then
     codesign --force --sign "$SIGN_IDENTITY" "${APP_DEST}"
 
     echo "    Installed: ${APP_DEST}"
+
+    # AbacaMirror replaces CalMirror under the same bundle identifier;
+    # remove the old bundle so Launchpad does not show both.
+    if [[ -d "/Applications/CalMirror.app" ]]; then
+        echo "    Removing legacy /Applications/CalMirror.app..."
+        rm -rf "/Applications/CalMirror.app"
+    fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -99,18 +109,26 @@ if $INSTALL_CLI; then
     # With a real identity, sign the CLI under a stable identifier so its
     # Calendar permission also survives rebuilds.
     if [[ "$SIGN_IDENTITY" != "-" ]]; then
-        codesign --force --sign "$SIGN_IDENTITY" --identifier "${BUNDLE_ID}.cli" "${BUILD_DIR}/calmirror"
+        codesign --force --sign "$SIGN_IDENTITY" --identifier "${BUNDLE_ID}.cli" "${BUILD_DIR}/abacamirror"
     fi
 
     # Copy binary (may require sudo depending on permissions)
     if [[ -w /usr/local/bin ]]; then
-        cp "${BUILD_DIR}/calmirror" "$CLI_DEST"
+        cp "${BUILD_DIR}/abacamirror" "$CLI_DEST"
     else
         echo "    Writing to /usr/local/bin requires sudo..."
-        sudo cp "${BUILD_DIR}/calmirror" "$CLI_DEST"
+        sudo cp "${BUILD_DIR}/abacamirror" "$CLI_DEST"
     fi
 
     echo "    Installed: ${CLI_DEST}"
+
+    # Keep the old command name working as an alias.
+    if [[ -w /usr/local/bin ]]; then
+        ln -sf "$CLI_DEST" /usr/local/bin/calmirror
+    else
+        sudo ln -sf "$CLI_DEST" /usr/local/bin/calmirror
+    fi
+    echo "    Alias: /usr/local/bin/calmirror -> ${CLI_DEST}"
 
     # -----------------------------------------------------------------------
     # Launchd Agent
@@ -163,9 +181,9 @@ fi
 echo ""
 echo "==> Installation complete!"
 if $INSTALL_APP; then
-    echo "    Open CalMirror: open /Applications/CalMirror.app"
+    echo "    Open AbacaMirror: open /Applications/AbacaMirror.app"
 fi
 if $INSTALL_CLI; then
-    echo "    Run sync:       calmirror sync"
-    echo "    Check agent:    launchctl list | grep calmirror"
+    echo "    Run sync:       abacamirror sync"
+    echo "    Check agent:    launchctl list | grep abacamirror"
 fi
