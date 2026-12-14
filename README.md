@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Resources/AppIcon.svg" width="96" alt="AbacaMirror icon">
+</p>
+
 # AbacaMirror
 
 [![CI](https://github.com/gfavaro/AbacaMirror/actions/workflows/ci.yml/badge.svg)](https://github.com/gfavaro/AbacaMirror/actions/workflows/ci.yml)
@@ -269,7 +273,7 @@ AbacaMirror/
 │   ├── AbacaMirrorApp/           # SwiftUI windowed app
 │   └── abacamirror/               # CLI (Swift Argument Parser)
 ├── Tests/AbacaMirrorCoreTests/   # Unit tests for the core library
-├── Resources/                   # launchd plist template, app icon (SVG source + generated .icns)
+├── Resources/                   # launchd plist template, app icon (SVG source, mono/composer layers, generated .icns)
 ├── scripts/                     # Install and release packaging scripts
 ├── docs/                        # Maintainer documentation
 └── .github/                     # CI workflow, issue and PR templates
@@ -321,6 +325,15 @@ swift run abacamirror calendars   # run the CLI from source
 open Package.swift              # open in Xcode
 ./scripts/generate-icon.sh      # regenerate Resources/AppIcon.icns after editing the SVG
 ```
+
+The app icon is Everforest B1 "twin calendars + sync": a sage and a cream
+calendar with a sync disc on an Everforest dark squircle (`Resources/AppIcon.svg`,
+rendered to `Resources/AppIcon.icns` by the script above). The avocado lives in
+the name only. `Resources/AppIcon-mono.svg` is the single-colour layer for
+macOS 26 Tinted and `Resources/composer-*.svg` are the Icon Composer layers;
+both are source assets for a future `.icon` bundle, which is not wired into
+the build yet, so Tinted currently falls back to the system's automatic
+treatment of the `.icns`.
 
 The [dependencies](Package.swift) are limited to Apple frameworks (EventKit,
 CryptoKit) and [Swift Argument Parser](https://github.com/apple/swift-argument-parser).

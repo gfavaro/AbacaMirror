@@ -4,9 +4,12 @@
 # The .icns is committed so that installers and CI do not need an SVG
 # renderer; run this script after editing the SVG and commit the result.
 #
-# Rendering uses rsvg-convert (brew install librsvg) when available and falls
-# back to the system QuickLook renderer (qlmanage) otherwise. The iconset is
-# assembled with the standard macOS sizes and packed with iconutil.
+# Rendering uses rsvg-convert (brew install librsvg) when available, then
+# CairoSVG (python3 -m cairosvg), then the system sips SVG renderer. All
+# three preserve the transparent corners of the squircle; qlmanage does not
+# (it flattens onto white), so it is deliberately not a fallback. The
+# iconset is assembled with the standard macOS sizes and packed with
+# iconutil.
 #
 # Usage:
 #   ./scripts/generate-icon.sh
@@ -29,10 +32,11 @@ mkdir -p "$ICONSET"
 # ---------------------------------------------------------------------------
 if command -v rsvg-convert >/dev/null 2>&1; then
     rsvg-convert -w 1024 -h 1024 "$SVG" -o "$MASTER"
+elif python3 -m cairosvg --help >/dev/null 2>&1; then
+    python3 -m cairosvg "$SVG" -o "$MASTER" -W 1024 -H 1024
 else
-    echo "rsvg-convert not found, falling back to qlmanage"
-    qlmanage -t -s 1024 -o "$WORK" "$SVG" >/dev/null 2>&1
-    mv "${WORK}/$(basename "$SVG").png" "$MASTER"
+    echo "rsvg-convert/CairoSVG not found, falling back to sips"
+    sips -s format png -z 1024 1024 "$SVG" --out "$MASTER" >/dev/null
 fi
 
 # ---------------------------------------------------------------------------
