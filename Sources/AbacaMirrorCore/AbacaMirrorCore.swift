@@ -9,5 +9,5 @@
 /// - Sync diff algorithm (``SyncEngine``)
 public enum AbacaMirrorCore {
     /// The current version of the AbacaMirrorCore library.
-    public static let version = "1.4.0"
+    public static let version = "1.4.1"
 }

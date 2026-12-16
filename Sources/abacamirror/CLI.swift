@@ -21,6 +21,7 @@ struct AbacaMirror: ParsableCommand {
             Calendars.self,
             Rules.self,
             Sync.self,
+            Retag.self,
             Logs.self,
             Status.self,
             Agent.self

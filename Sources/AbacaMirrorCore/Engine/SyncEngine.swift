@@ -77,7 +77,7 @@ public final class SyncEngine {
     ///   - dryRun: When `true`, the diff is computed but no EventKit changes
     ///     are written and no records are saved. Useful for previewing changes.
     /// - Returns: A `SyncLog` describing the outcome of this sync execution.
-    public func sync(rule: MirrorRule, dryRun: Bool = false) -> SyncLog {
+    public func sync(rule: MirrorRule, dryRun: Bool = false, originLabels: [String: String] = [:]) -> SyncLog {
         let startTime = Date()
 
         // ------------------------------------------------------------------
@@ -227,7 +227,7 @@ public final class SyncEngine {
                 source: event, blocker: blocker,
                 contentHash: newItem.contentHash, syncedAt: now
             )
-            if blocker.notes == blockerNotes(for: event, rule: rule) {
+            if blocker.notes == blockerNotes(for: event, rule: rule, originLabels: originLabels) {
                 adoptedRecords.append(record)
             } else {
                 // Adopted blocker lacks up-to-date origins: refresh it below.
@@ -298,7 +298,7 @@ public final class SyncEngine {
                         startDate: event.startDate,
                         endDate: event.endDate,
                         isAllDay: event.isAllDay,
-                        notes: blockerNotes(for: event, rule: rule),
+                        notes: blockerNotes(for: event, rule: rule, originLabels: originLabels),
                         commit: false
                     )
 
@@ -357,7 +357,7 @@ public final class SyncEngine {
                         startDate: event.startDate,
                         endDate: event.endDate,
                         isAllDay: event.isAllDay,
-                        notes: blockerNotes(for: event, rule: rule),
+                        notes: blockerNotes(for: event, rule: rule, originLabels: originLabels),
                         commit: false
                     )
 
@@ -530,9 +530,154 @@ public final class SyncEngine {
     ///   - dryRun: When `true`, no EventKit changes are written.
     /// - Returns: An array of `SyncLog` entries, one per enabled rule processed.
     public func syncAll(rules: [MirrorRule], dryRun: Bool = false) -> [SyncLog] {
-        rules
+        let labels = Self.originLabels(for: rules)
+        return rules
             .filter(\.isEnabled)
-            .map { sync(rule: $0, dryRun: dryRun) }
+            .map { sync(rule: $0, dryRun: dryRun, originLabels: labels) }
+    }
+
+    /// Human-readable label per source calendar identifier, derived from
+    /// the title of the first rule reading from that calendar (see
+    /// ``BlockerNotes/originLabel(fromRuleTitle:)``: only the origin end
+    /// of a directional title). Used for the `Origin:` line of blocker
+    /// notes; calendars no rule reads from, or whose rule title yields no
+    /// label, fall back to their calendar title at write time.
+    public static func originLabels(for rules: [MirrorRule]) -> [String: String] {
+        var labels: [String: String] = [:]
+        for rule in rules where labels[rule.sourceCalendarIdentifier] == nil {
+            labels[rule.sourceCalendarIdentifier] =
+                BlockerNotes.originLabel(fromRuleTitle: rule.title)
+        }
+        return labels
+    }
+
+    // MARK: - Retag
+
+    /// Outcome of a ``retag(rules:dryRun:)`` sweep.
+    public struct RetagReport: Sendable {
+        /// Events seen in the target calendars (deduplicated across rules).
+        public let scanned: Int
+        /// Of those, events carrying a managed blocker tag.
+        public let managed: Int
+        /// Managed blockers whose notes were (or, dry-run, would be) rewritten.
+        public let changed: Int
+        /// Managed blockers already in the current notes format.
+        public let alreadyOK: Int
+        /// Origin labels applied to changed blockers, sorted, deduplicated.
+        public let labelsApplied: [String]
+        /// Per-calendar or write failures; the sweep continues past them.
+        public let errors: [String]
+    }
+
+    /// Rewrites managed blockers in every rule's target calendar (disabled
+    /// rules included) to the current notes format: current tag plus the
+    /// human-readable `Origin:` label line, origin chain preserved. This
+    /// is the explicit sweep for blockers a sync leaves untouched because
+    /// their source event never changed — notably pre-rename
+    /// "Managed by CalMirror" blockers.
+    ///
+    /// Scans from today through the maximum sync window (120 days), the
+    /// furthest a blocker can have been created. Events shared by several
+    /// rules' target calendars are processed once. Only notes change;
+    /// title, time and every other field are written back as read.
+    ///
+    /// - Parameters:
+    ///   - rules: All configured rules; their titles provide origin labels
+    ///     and their target calendars define the sweep scope.
+    ///   - dryRun: When `true`, counts are computed but nothing is written.
+    public func retag(rules: [MirrorRule], dryRun: Bool = false) -> RetagReport {
+        let preferredLabels = Self.originLabels(for: rules)
+        let calendar = Calendar.current
+        let windowStart = calendar.startOfDay(for: Date())
+        let windowEnd = calendar.date(byAdding: .day, value: 120, to: windowStart)!
+
+        var errors: [String] = []
+        var seen: Set<String> = []
+        var scanned = 0
+        var managed = 0
+        var updates: [(event: CalendarEventSnapshot, notes: String)] = []
+        var labelsApplied: Set<String> = []
+
+        for targetID in Set(rules.map(\.targetCalendarIdentifier)).sorted() {
+            guard let target = calendarService.calendarDescriptor(withIdentifier: targetID) else {
+                errors.append("Target calendar not found (identifier: \(targetID)).")
+                continue
+            }
+            let events: [CalendarEventSnapshot]
+            do {
+                events = try calendarService.fetchEvents(
+                    in: target, from: windowStart, to: windowEnd, retainHandles: true
+                )
+            } catch {
+                errors.append(
+                    "Could not read target calendar \"\(target.title)\": \(error.localizedDescription)"
+                )
+                continue
+            }
+            for event in events {
+                // Recurring occurrences share an identifier; start date and
+                // calendar make each scanned event unique across rules.
+                let key = "\(event.calendarIdentifier)|\(event.identifier)"
+                    + "|\(event.startDate.timeIntervalSince1970)"
+                guard seen.insert(key).inserted else { continue }
+                scanned += 1
+                guard BlockerNotes.isManaged(event.notes) else { continue }
+                managed += 1
+                let origins = BlockerNotes.origins(fromNotes: event.notes)
+                let labels = resolvedOriginLabels(for: origins, preferred: preferredLabels)
+                guard let newNotes = BlockerNotes.retagged(notes: event.notes, originLabels: labels)
+                else { continue }
+                updates.append((event, newNotes))
+                for origin in origins {
+                    if let label = labels[origin].flatMap(BlockerNotes.sanitizedLabel) {
+                        labelsApplied.insert(label)
+                    }
+                }
+            }
+        }
+
+        var changed = updates.count
+        if !dryRun && !updates.isEmpty {
+            var committed = 0
+            var pending = 0
+            do {
+                for update in updates {
+                    try calendarService.updateBlockerEvent(
+                        update.event,
+                        title: update.event.title ?? "",
+                        startDate: update.event.startDate,
+                        endDate: update.event.endDate,
+                        isAllDay: update.event.isAllDay,
+                        notes: update.notes,
+                        commit: false
+                    )
+                    pending += 1
+                    if pending == Self.batchSize {
+                        try calendarService.commitChanges()
+                        committed += pending
+                        pending = 0
+                    }
+                }
+                if pending > 0 {
+                    try calendarService.commitChanges()
+                    committed += pending
+                }
+            } catch {
+                calendarService.discardPendingChanges()
+                errors.append("Retag write failed: \(error.localizedDescription)")
+                changed = committed
+            }
+        }
+        calendarService.releaseEventHandles()
+
+        return RetagReport(
+            scanned: scanned,
+            managed: managed,
+            changed: changed,
+            alreadyOK: managed - updates.count,
+            labelsApplied: labelsApplied.sorted(),
+            errors: errors
+        )
     }
 
     // MARK: - Diff Algorithm
@@ -630,13 +775,34 @@ public final class SyncEngine {
         )
     }
 
-    /// Returns the managed notes (tag + origin calendar chain) of the blocker
-    /// mirroring a source event.
-    private func blockerNotes(for event: CalendarEventSnapshot, rule: MirrorRule) -> String {
-        BlockerNotes.compose(origins: BlockerNotes.originsForBlocker(
+    /// Returns the managed notes (tag + origin label + origin calendar
+    /// chain) of the blocker mirroring a source event. Origin identifiers
+    /// missing from `originLabels` (e.g. inherited from a chained blocker
+    /// whose rule is gone) fall back to the calendar's own title.
+    private func blockerNotes(
+        for event: CalendarEventSnapshot, rule: MirrorRule, originLabels: [String: String]
+    ) -> String {
+        let origins = BlockerNotes.originsForBlocker(
             sourceNotes: event.notes,
             sourceCalendarIdentifier: rule.sourceCalendarIdentifier
-        ))
+        )
+        return BlockerNotes.compose(
+            origins: origins,
+            originLabels: resolvedOriginLabels(for: origins, preferred: originLabels)
+        )
+    }
+
+    /// Fills label gaps in `preferred` from calendar titles.
+    private func resolvedOriginLabels(
+        for origins: [String], preferred: [String: String]
+    ) -> [String: String] {
+        var labels = preferred
+        for origin in origins where labels[origin] == nil {
+            if let title = calendarService.calendarDescriptor(withIdentifier: origin)?.title {
+                labels[origin] = title
+            }
+        }
+        return labels
     }
 
     /// Indexes, by title and time, the AbacaMirror blockers of the target calendar

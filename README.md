@@ -124,8 +124,12 @@ flowchart LR
 
 Two rules are enforced by design: the **source calendar is never modified**,
 and in the target calendar AbacaMirror **only touches its own blockers**. Every
-blocker carries a "Managed by AbacaMirror" tag in its notes, followed by an
-`Origins:` line; anything else in the target calendar is left alone.
+blocker carries a "Managed by AbacaMirror" tag in its notes, a human-readable
+`Origin:` line naming where it came from, and an `Origins:` line with the
+origin calendar identifiers; anything else in the target calendar is left
+alone. Blockers written before the rename keep their "Managed by CalMirror"
+tag until they change or you run `abacamirror retag`, which rewrites blocker
+notes to the current format in one sweep.
 
 ### Control chaining
 
@@ -160,8 +164,11 @@ In mirror mode the source event **title** is copied into the blocker, and
 only the title. Location, notes, attendees, URL, alarms and recurrence are
 never copied in either mode. Choose the fixed placeholder if you do not want
 event names to appear in the target calendar. The `Origins:` line of a
-blocker only lists opaque local calendar identifiers (UUIDs), never calendar
-names or event data. Rules created before this
+blocker only lists opaque local calendar identifiers (UUIDs), but the
+`Origin:` line deliberately shows the origin derived from the rule title —
+the part before " to " in a directional title like "Leclerc to Personal",
+so `Origin: Leclerc` — and a blocker can be traced back at a glance.
+Anyone who can see the target calendar can see that label. Rules created before this
 option existed keep using their fixed label.
 
 ## Requirements
@@ -252,6 +259,7 @@ the terminal:
 | `abacamirror rules add --title "Acme" --source <id> --target <id> --window 30` | Create a rule (add `--use-placeholder --label "Busy"` for a fixed label) |
 | `abacamirror rules enable <uuid>` / `disable <uuid>` / `remove <uuid>` | Manage a rule |
 | `abacamirror sync [--rule <uuid>] [--dry-run]` | Run a sync now |
+| `abacamirror retag [--dry-run]` | Rewrite blocker notes to the current format (tag + origin label) |
 | `abacamirror logs [--limit N]` | Show recent sync executions |
 | `abacamirror status` | Show calendar access, agent state and rule summary |
 | `abacamirror agent install` / `uninstall` / `status` | Manage the launchd agent |

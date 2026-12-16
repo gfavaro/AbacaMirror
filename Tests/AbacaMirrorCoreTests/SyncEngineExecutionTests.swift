@@ -151,6 +151,59 @@ final class SyncEngineExecutionTests: XCTestCase {
         XCTAssertTrue(fixture.logs.loadLogs().isEmpty)
     }
 
+    func testRetagRewritesLegacyBlockersAndLeavesTheRestAlone() throws {
+        let fixture = try makeFixture(eventCount: 0)
+        let start = fixture.start.addingTimeInterval(3600)
+        fixture.calendar.addEvent(calendarID: targetID, id: "legacy", title: "Busy",
+            start: start, end: start.addingTimeInterval(1800),
+            notes: "Managed by CalMirror\nOrigins: \(sourceID)")
+        fixture.calendar.addEvent(calendarID: targetID, id: "current", title: "Busy",
+            start: start.addingTimeInterval(3600), end: start.addingTimeInterval(5400),
+            notes: BlockerNotes.compose(origins: [sourceID], originLabels: [sourceID: "Test"]))
+        fixture.calendar.addEvent(calendarID: targetID, id: "mine", title: "Lunch",
+            start: start.addingTimeInterval(7200), end: start.addingTimeInterval(9000),
+            notes: "Team lunch notes")
+        fixture.calendar.resetOperationHistory()
+
+        let preview = fixture.engine.retag(rules: [fixture.rule], dryRun: true)
+        XCTAssertEqual(preview.scanned, 3)
+        XCTAssertEqual(preview.managed, 2)
+        XCTAssertEqual(preview.changed, 1)
+        XCTAssertEqual(preview.alreadyOK, 1)
+        XCTAssertEqual(preview.labelsApplied, ["Test"])
+        XCTAssertTrue(fixture.calendar.operations.isEmpty)
+
+        let applied = fixture.engine.retag(rules: [fixture.rule])
+        XCTAssertEqual(applied.changed, 1)
+        let legacy = fixture.calendar.committed.values.first { $0.identifier == "legacy" }
+        XCTAssertEqual(
+            legacy?.notes,
+            "Managed by AbacaMirror\nOrigin: Test\nOrigins: \(sourceID)"
+        )
+        XCTAssertEqual(legacy?.title, "Busy")
+
+        let again = fixture.engine.retag(rules: [fixture.rule], dryRun: true)
+        XCTAssertEqual(again.changed, 0)
+        XCTAssertEqual(again.alreadyOK, 2)
+    }
+
+    /// The label map is born short: first rule per source calendar wins,
+    /// only the origin end of its title is kept, and a title yielding no
+    /// label leaves the entry unset for the calendar-title fallback.
+    func testOriginLabelsDeriveShortOriginFromFirstRuleTitle() {
+        func rule(_ title: String, source: String) -> MirrorRule {
+            MirrorRule(title: title, sourceCalendarIdentifier: source,
+                targetCalendarIdentifier: targetID, windowDays: 30, blockerLabel: "Busy")
+        }
+        let labels = SyncEngine.originLabels(for: [
+            rule("pessoal to leclerc", source: "cal-A"),
+            rule("other to leclerc", source: "cal-A"),
+            rule("Xom", source: "cal-B"),
+            rule(" to nowhere", source: "cal-C"),
+        ])
+        XCTAssertEqual(labels, ["cal-A": "Pessoal", "cal-B": "Xom"])
+    }
+
     func testUnreadableMappingStatePreventsCalendarWritesAndIsPreserved() throws {
         let fixture = try makeFixture(eventCount: 1)
         let url = fixture.records.filePath(for: fixture.rule.id)
@@ -239,7 +292,14 @@ final class SyncEngineExecutionTests: XCTestCase {
         XCTAssertEqual(fixture.calendar.committed.count, 2)
         XCTAssertEqual(fixture.records.loadRecords(for: fixture.rule.id).first?.blockerEventIdentifier,
                        existing.identifier)
-        XCTAssertTrue(fixture.calendar.operations.isEmpty)
+        // Adoption refreshes the notes to the current format, gaining the
+        // Origin label line (calendar-title fallback: the fake's title is
+        // its identifier) instead of leaving the blocker untouched.
+        XCTAssertEqual(fixture.calendar.operations, [.update, .commit])
+        XCTAssertEqual(
+            fixture.calendar.committed.values.first { $0.identifier == "managed" }?.notes,
+            BlockerNotes.compose(origins: [sourceID], originLabels: [sourceID: sourceID])
+        )
     }
 
     func testLegacyManagedBlockerWithoutOriginsIsAdoptedAndTagged() throws {

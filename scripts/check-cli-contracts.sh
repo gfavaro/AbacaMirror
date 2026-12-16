@@ -36,6 +36,7 @@ check_snapshot version.txt version
 check_snapshot calendars-help.txt calendars --help
 check_snapshot rules-help.txt rules --help
 check_snapshot sync-help.txt sync --help
+check_snapshot retag-help.txt retag --help
 check_snapshot logs-help.txt logs --help
 check_snapshot status-help.txt status --help
 check_snapshot agent-help.txt agent --help

@@ -1,0 +1,8 @@
+OVERVIEW: Rewrite blocker notes (tag + origin label)
+
+USAGE: abacamirror retag [--dry-run]
+
+OPTIONS:
+  --dry-run               Report counts without writing to EventKit
+  -h, --help              Show help information.
+

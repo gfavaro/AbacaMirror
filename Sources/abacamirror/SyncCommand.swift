@@ -122,7 +122,10 @@ extension AbacaMirror {
                     break
                 }
 
-                let log = syncEngine.sync(rule: syncRule, dryRun: dryRun)
+                let log = syncEngine.sync(
+                    rule: syncRule, dryRun: dryRun,
+                    originLabels: SyncEngine.originLabels(for: allRules)
+                )
                 logs.append(log)
             }
 

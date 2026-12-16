@@ -110,4 +110,120 @@ final class BlockerNotesTests: XCTestCase {
         XCTAssertNotEqual(legacy, withA)
         XCTAssertNotEqual(withA, withAB)
     }
+
+    // MARK: - Origin label line
+
+    func testComposeShowsOriginLabelAboveTheChain() {
+        let notes = BlockerNotes.compose(
+            origins: ["cal-A"], originLabels: ["cal-A": "Leclerc"]
+        )
+        XCTAssertEqual(notes, "Managed by AbacaMirror\nOrigin: Leclerc\nOrigins: cal-A")
+        XCTAssertEqual(BlockerNotes.origins(fromNotes: notes), ["cal-A"])
+    }
+
+    func testComposeJoinsMultipleLabelsInOriginOrder() {
+        let notes = BlockerNotes.compose(
+            origins: ["cal-A", "cal-B"],
+            originLabels: ["cal-B": "Family", "cal-A": "Leclerc"]
+        )
+        XCTAssertTrue(notes.contains("Origin: Leclerc · Family"))
+    }
+
+    func testComposeOmitsLabelLineWhenNothingResolves() {
+        XCTAssertEqual(
+            BlockerNotes.compose(origins: ["cal-A"], originLabels: ["cal-Z": "Nope"]),
+            "Managed by AbacaMirror\nOrigins: cal-A"
+        )
+        XCTAssertEqual(
+            BlockerNotes.compose(origins: ["cal-A"], originLabels: ["cal-A": "  "]),
+            "Managed by AbacaMirror\nOrigins: cal-A"
+        )
+    }
+
+    func testLabelsAreSanitizedToOneLine() {
+        let notes = BlockerNotes.compose(
+            origins: ["cal-A"], originLabels: ["cal-A": "Work ·\n  Leclerc\tCalendar "]
+        )
+        XCTAssertTrue(notes.contains("Origin: Work - Leclerc Calendar\n"))
+    }
+
+    // MARK: - Origin label derivation
+
+    /// Directional rule titles keep only the origin end, capitalised.
+    func testOriginLabelKeepsOnlyTheOriginEndOfTheRuleTitle() {
+        XCTAssertEqual(BlockerNotes.originLabel(fromRuleTitle: "pessoal to leclerc"), "Pessoal")
+        XCTAssertEqual(BlockerNotes.originLabel(fromRuleTitle: "EVT to Lec"), "EVT")
+        XCTAssertEqual(BlockerNotes.originLabel(fromRuleTitle: "family to leclerc"), "Family")
+        XCTAssertEqual(BlockerNotes.originLabel(fromRuleTitle: "a to b to c"), "A")
+    }
+
+    func testOriginLabelWithoutDirectionUsesTheWholeTitle() {
+        XCTAssertEqual(BlockerNotes.originLabel(fromRuleTitle: "Xom"), "Xom")
+        XCTAssertEqual(BlockerNotes.originLabel(fromRuleTitle: "leclerc"), "Leclerc")
+        // "to" inside a word is not a separator.
+        XCTAssertEqual(BlockerNotes.originLabel(fromRuleTitle: "Toronto"), "Toronto")
+    }
+
+    func testOriginLabelToleratesCaseAndExtraSpaces() {
+        XCTAssertEqual(
+            BlockerNotes.originLabel(fromRuleTitle: "  pessoal   TO   leclerc "),
+            "Pessoal"
+        )
+        XCTAssertEqual(
+            BlockerNotes.originLabel(fromRuleTitle: "EVT\tTo\tLec"),
+            "EVT"
+        )
+    }
+
+    /// Nothing usable before the separator: no label, calendar-title fallback.
+    func testOriginLabelIsNilWhenNothingRemains() {
+        XCTAssertNil(BlockerNotes.originLabel(fromRuleTitle: " to leclerc"))
+        XCTAssertNil(BlockerNotes.originLabel(fromRuleTitle: "   "))
+        XCTAssertNil(BlockerNotes.originLabel(fromRuleTitle: ""))
+    }
+
+    // MARK: - Retag
+
+    func testRetagLegacyBlockerGainsTagAndLabel() {
+        let legacy = "Managed by CalMirror\nOrigins: cal-A"
+        XCTAssertEqual(
+            BlockerNotes.retagged(notes: legacy, originLabels: ["cal-A": "Leclerc"]),
+            "Managed by AbacaMirror\nOrigin: Leclerc\nOrigins: cal-A"
+        )
+    }
+
+    func testRetagCurrentBlockerWithoutLabelGainsLabel() {
+        let current = "Managed by AbacaMirror\nOrigins: cal-A, cal-B"
+        XCTAssertEqual(
+            BlockerNotes.retagged(
+                notes: current, originLabels: ["cal-A": "Leclerc", "cal-B": "Family"]
+            ),
+            "Managed by AbacaMirror\nOrigin: Leclerc · Family\nOrigins: cal-A, cal-B"
+        )
+    }
+
+    func testRetagUpToDateBlockerIsUnchanged() {
+        let notes = BlockerNotes.compose(origins: ["cal-A"], originLabels: ["cal-A": "Leclerc"])
+        XCTAssertNil(BlockerNotes.retagged(notes: notes, originLabels: ["cal-A": "Leclerc"]))
+    }
+
+    func testRetagPreservesExtraLinesAndChain() {
+        let legacy = "Managed by CalMirror\nOrigins: cal-A\n\nAdded by server"
+        XCTAssertEqual(
+            BlockerNotes.retagged(notes: legacy, originLabels: ["cal-A": "Leclerc"]),
+            "Managed by AbacaMirror\nOrigin: Leclerc\nOrigins: cal-A\nAdded by server"
+        )
+    }
+
+    func testRetagLegacyBlockerWithoutOriginsGetsJustTheTag() {
+        XCTAssertEqual(
+            BlockerNotes.retagged(notes: "Managed by CalMirror", originLabels: [:]),
+            "Managed by AbacaMirror"
+        )
+    }
+
+    func testRetagIgnoresUnmanagedEvents() {
+        XCTAssertNil(BlockerNotes.retagged(notes: "Team lunch", originLabels: ["cal-A": "Leclerc"]))
+        XCTAssertNil(BlockerNotes.retagged(notes: nil, originLabels: [:]))
+    }
 }

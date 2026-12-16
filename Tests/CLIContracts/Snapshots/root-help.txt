@@ -10,6 +10,7 @@ SUBCOMMANDS:
   calendars               List all calendars grouped by account
   rules                   Manage sync rules
   sync                    Run calendar sync for configured rules
+  retag                   Rewrite blocker notes (tag + origin label)
   logs                    Show sync execution logs
   status                  Show AbacaMirror system status
   agent                   Manage the background sync agent
